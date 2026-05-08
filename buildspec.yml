@@ -1,0 +1,29 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws --version
+
+      - ACCOUNT_ID=626052500009
+      - REGION=ap-south-1
+      - REPOSITORY_NAME=login-app-repo
+      - IMAGE_TAG=v1
+
+      - aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com
+
+  build:
+    commands:
+      - echo Build started on `date`
+      - docker build -t $REPOSITORY_NAME:$IMAGE_TAG .
+
+      - docker tag $REPOSITORY_NAME:$IMAGE_TAG \
+        $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$REPOSITORY_NAME:$IMAGE_TAG
+
+  post_build:
+    commands:
+      - echo Pushing Docker image...
+      - docker push $ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$REPOSITORY_NAME:$IMAGE_TAG
+
+      - echo Build completed on `date`
